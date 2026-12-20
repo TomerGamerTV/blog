@@ -1,6 +1,7 @@
 import { siteConfig } from '@/config'
 import rss from '@astrojs/rss'
 import { getSortedPosts } from '@utils/content-utils'
+import { url } from '@utils/url-utils'
 import type { APIContext } from 'astro'
 import MarkdownIt from 'markdown-it'
 import sanitizeHtml from 'sanitize-html'
@@ -13,13 +14,14 @@ export async function GET(context: APIContext) {
   return rss({
     title: siteConfig.title,
     description: siteConfig.subtitle || 'No description',
-    site: context.site ?? 'https://tomergamertv.com/blog',
+    // links resolve against the site root, so both need the /blog base
+    site: new URL(url('/'), context.site ?? 'https://tomergamertv.com').href,
     items: blog.map(post => {
       return {
         title: post.data.title,
         pubDate: post.data.published,
         description: post.data.description || '',
-        link: `/posts/${post.slug}/`,
+        link: url(`/posts/${post.slug}/`),
         content: sanitizeHtml(parser.render(post.body), {
           allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
         }),
